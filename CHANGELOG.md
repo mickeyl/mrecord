@@ -2,6 +2,10 @@
 
 All notable user-facing changes to Bildfang are documented in this file.
 
+## [1.0.1] - 2026-12-24
+
+- Fix the editor, which squeezed the movie into a narrow strip at the right.
+
 ## [1.0.0] - 2026-12-24
 
 First public version.

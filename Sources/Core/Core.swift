@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-public let version = "1.0.0"
+public let version = "1.0.1"
 public let bundleID = "de.vanille-media.Bildfang"
 public let portName = "de.vanille-media.Bildfang.control"
 public enum Command: String, CaseIterable, Sendable {

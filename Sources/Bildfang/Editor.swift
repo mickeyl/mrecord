@@ -36,11 +36,7 @@ final class Editor: NSObject, NSWindowDelegate {
         let controls = NSStackView(views: [original, NSView(), trim, export])
         controls.orientation = .horizontal
         controls.edgeInsets = NSEdgeInsets(top: 10, left: 14, bottom: 10, right: 14)
-        let content = NSStackView(views: [player, controls])
-        content.orientation = .vertical
-        content.spacing = 0
-        content.alignment = .width
-        window.contentView = content
+        window.contentView = Self.stack(player, above: controls)
         window.setContentSize(NSSize(width: 720, height: 456))
         window.center()
         Task {
@@ -52,6 +48,26 @@ final class Editor: NSObject, NSWindowDelegate {
                 }
             } catch { App.shared.alert(error) }
         }
+    }
+
+    /// A stack view leaves the width of the player open, since it has no intrinsic size, and may collapse it.
+    private static func stack(_ player: NSView, above controls: NSView) -> NSView {
+        let content = NSView()
+        for view in [player, controls] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            content.addSubview(view)
+            NSLayoutConstraint.activate([
+                view.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+                view.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            ])
+        }
+        controls.setContentHuggingPriority(.required, for: .vertical)
+        NSLayoutConstraint.activate([
+            player.topAnchor.constraint(equalTo: content.topAnchor),
+            player.bottomAnchor.constraint(equalTo: controls.topAnchor),
+            controls.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+        ])
+        return content
     }
 
     /// Opens at one movie pixel per screen pixel where the screen allows it, since a scaled preview looks blurry.
