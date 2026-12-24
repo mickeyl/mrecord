@@ -88,6 +88,7 @@ Bildfang needs macOS 15 or later on Apple silicon.
 ### Homebrew
 
 ```sh
+brew trust --cask mickeyl/formulae/bildfang
 brew install --cask mickeyl/formulae/bildfang
 ```
 
