@@ -56,4 +56,3 @@ features that turn this into the kind of recorder it was written to replace.
 3. Upload `build/Bildfang-<version>-macOS.zip` to a GitHub release tagged
    `v<version>`.
 4. Put version and checksum into `Casks/bildfang.rb` in `../homebrew-formulae`.
-   `docs/homebrew/bildfang.rb` is the template for the first release.

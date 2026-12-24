@@ -2,7 +2,7 @@
 
 All notable user-facing changes to Bildfang are documented in this file.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-24
 
 First public version.
 
