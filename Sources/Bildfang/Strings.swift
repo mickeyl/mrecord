@@ -30,5 +30,9 @@ enum R {
         static let Windows_CANCEL = NSLocalizedString("Windows_CANCEL", comment: "")
         static let Windows_EMPTY = NSLocalizedString("Windows_EMPTY", comment: "")
         static let Recorder_PICTURE = NSLocalizedString("Recorder_PICTURE", comment: "")
+        static func Recorder_LOST(_ reason: String) -> String {
+            String(format: NSLocalizedString("Recorder_LOST", comment: ""), reason)
+        }
+        static let Control_PORT = NSLocalizedString("Control_PORT", comment: "")
     }
 }

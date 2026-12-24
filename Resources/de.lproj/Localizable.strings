@@ -26,3 +26,5 @@
 "Windows_CANCEL" = "Abbrechen";
 "Windows_EMPTY" = "Keine Fenster auf den sichtbaren Schreibtischen";
 "Recorder_PICTURE" = "Die Quelle liefert kein Bild. Ist das Fenster noch sichtbar?";
+"Recorder_LOST" = "Ein Fenster konnte nicht bis zum Ende aufgenommen werden: %@";
+"Control_PORT" = "Der Befehl mrecord erreicht diese Kopie von Bildfang nicht. Läuft noch eine andere?";

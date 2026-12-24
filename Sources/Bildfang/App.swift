@@ -75,6 +75,7 @@ final class App: NSObject, NSApplicationDelegate {
                 add(R.L.Menu_SCREEN, "display", "b", #selector(choose), .screen)
                 add(R.L.Menu_WINDOWS, "macwindow.on.rectangle", "c", #selector(choose), .windows)
             case .area, .windows: add(R.L.Menu_CANCEL, "xmark", "", #selector(cancel))
+            case .starting: add(R.L.Windows_CANCEL, "xmark", "", #selector(cancelStart))
             case .stopping: add(R.L.Menu_FINISH, "clock", "", nil)
             default: add(R.L.Menu_BUSY, "clock", "", nil)
         }
@@ -114,6 +115,8 @@ final class App: NSObject, NSApplicationDelegate {
         state = .idle
     }
 
+    @objc func cancelStart() { _ = handle(.stop) }
+
     func handle(_ command: Command, display: UInt32? = nil) -> String {
         switch command {
             case .status: break
@@ -125,7 +128,11 @@ final class App: NSObject, NSApplicationDelegate {
                 return "menu"
             case .toggle where state == .area || state == .windows: cancel()
             case .stop, .toggle:
-                guard state == .recording, let session else { return "error: \(state.rawValue) — try mrecord status" }
+                if state == .starting, session == nil {
+                    cancel()
+                    break
+                }
+                guard state == .recording || state == .starting, let session else { return "error: \(state.rawValue) — try mrecord status" }
                 state = .stopping
                 Task { await session.stop() }
             default:

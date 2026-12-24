@@ -21,6 +21,8 @@ final class Control {
             }, nil, nil)
         if let port {
             CFRunLoopAddSource(CFRunLoopGetMain(), CFMessagePortCreateRunLoopSource(nil, port, 0), .commonModes)
+        } else {
+            App.shared.alert(Failure(R.L.Control_PORT))
         }
 
         var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))

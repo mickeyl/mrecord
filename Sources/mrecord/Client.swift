@@ -10,7 +10,7 @@ struct Client: AsyncParsableCommand {
         discussion: """
             mrecord screen     Pick a display and record with system audio.
             mrecord displays   List IDs and names. Use mrecord screen --display ID.
-            mrecord stop       Finish recording and open the trim editor.
+            mrecord stop       Finish recording and open the trim editor. Cancels while starting.
             Originals stay in ~/Movies/Bildfang. Commands launch the app if needed.
             Exit 0 for accepted commands, 1 for unavailable app, 2 for invalid state, 64 for usage.
             """, version: version)

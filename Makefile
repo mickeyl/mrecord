@@ -7,6 +7,8 @@ BUNDLE_ID := de.vanille-media.Bildfang
 VERSION := $(shell /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
 ARCHIVE := build/Bildfang-$(VERSION)-macOS.zip
 NOTARY_PROFILE ?=
+FOREIGN_CLIENT = { [ -e "$(BIN_DIR)/mrecord" ] || [ -L "$(BIN_DIR)/mrecord" ]; } && \
+	case "$$(readlink "$(BIN_DIR)/mrecord")" in */Bildfang.app/Contents/Helpers/mrecord) false;; esac
 
 .PHONY: help build test install run stop uninstall reset-permission package release clean
 
@@ -27,7 +29,11 @@ install: build stop ## Install the app and mrecord, leaving a single copy of the
 	codesign --verify --strict "$(APP)"
 	rm -rf build/Bildfang.app
 	mkdir -p "$(BIN_DIR)"
-	ln -sf "$(APP)/Contents/Helpers/mrecord" "$(BIN_DIR)/mrecord"
+	@if $(FOREIGN_CLIENT); then \
+		echo "$(BIN_DIR)/mrecord is not from Bildfang and stays. Set BIN_DIR to link the client elsewhere." >&2; \
+	else \
+		ln -sf "$(APP)/Contents/Helpers/mrecord" "$(BIN_DIR)/mrecord"; \
+	fi
 
 run: install ## Install and launch through LaunchServices, like a double-click.
 	open "$(APP)"
@@ -41,7 +47,11 @@ stop: ## Quit a running instance, but never during a recording.
 
 uninstall: stop ## Remove the app and the client. Recordings stay.
 	rm -rf "$(APP)"
-	rm -f "$(BIN_DIR)/mrecord"
+	@if $(FOREIGN_CLIENT); then \
+		echo "$(BIN_DIR)/mrecord is not from Bildfang and stays." >&2; \
+	else \
+		rm -f "$(BIN_DIR)/mrecord"; \
+	fi
 
 reset-permission: stop ## Forget the screen recording permission, so that macOS asks again.
 	tccutil reset ScreenCapture $(BUNDLE_ID)

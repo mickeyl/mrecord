@@ -20,7 +20,7 @@ extension App: SCContentSharingPickerObserver {
             windowPicker.show(
                 { [self] windows, audio in
                     windowPicker.hide()
-                    start(windows.map { .init(SCContentFilter(desktopIndependentWindow: $0)) }, audio: audio)
+                    start(windows.map { .init($0) }, audio: audio)
                 }, cancel: cancel,
                 failed: { [self] in
                     cancel()
@@ -56,6 +56,7 @@ extension App: SCContentSharingPickerObserver {
         Task {
             do {
                 let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+                guard state == .starting else { return }
                 guard let display = content.displays.first(where: { $0.displayID == id }) else {
                     throw Failure(R.L.Recorder_DISPLAY)
                 }

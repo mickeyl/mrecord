@@ -7,10 +7,24 @@ public final class Recorder: NSObject, @unchecked Sendable {
     public struct Source {
         let filter: SCContentFilter
         let crop: CGRect?
+        let window: CGWindowID?
 
         public init(_ filter: SCContentFilter, crop: CGRect? = nil) {
             self.filter = filter
             self.crop = crop
+            window = nil
+        }
+
+        public init(_ window: SCWindow) {
+            filter = SCContentFilter(desktopIndependentWindow: window)
+            crop = nil
+            self.window = window.windowID
+        }
+
+        var closed: Bool {
+            guard let window else { return false }
+            let list = CGWindowListCopyWindowInfo(.optionIncludingWindow, window) as? [Any]
+            return list?.isEmpty ?? true
         }
 
         var pixels: CGSize {
@@ -22,11 +36,15 @@ public final class Recorder: NSObject, @unchecked Sendable {
 
     public enum Event: Sendable {
         case started
-        /// The movie is playable unless there is an error and `usable` is false.
+        /// The movie is playable if `usable`. A recording that was stopped before its first picture has neither.
         case finished(error: Error?, usable: Bool)
     }
 
-    public enum Problem: Error { case noPicture }
+    public enum Problem: Error {
+        case noPicture
+        /// The movie continues without this window.
+        case lostWindow(Error)
+    }
 
     private enum Phase { case waiting, recording, finished }
 
@@ -34,15 +52,18 @@ public final class Recorder: NSObject, @unchecked Sendable {
     private let handler: @Sendable (Event) -> Void
     private let writer: MovieWriter
     private let compositor: Compositor
+    private let sources: [Source]
     private var streams = [SCStream]()
     private var audioStream: SCStream?
     private var surfaces: [Compositor.Surface?]
     private var gone = Set<Int>()
+    private var loss: Error?
     private var current: CVPixelBuffer?
     private var dirty = false
     private var phase = Phase.waiting
     private var timer: DispatchSourceTimer?
     private let created = ContinuousClock.now
+    private var running = ContinuousClock.now
 
     /// Without `audio`, the only source delivers the sound itself. Several windows of one app would each
     /// deliver the whole sound of that app, so they need one shared audio filter.
@@ -53,6 +74,7 @@ public final class Recorder: NSObject, @unchecked Sendable {
         guard !sizes.isEmpty, sizes.allSatisfy({ $0.width > 1 && $0.height > 1 }) else { throw Problem.noPicture }
         let layout = StageLayout(sizes)
         self.handler = handler
+        self.sources = sources
         compositor = Compositor(layout: layout)
         writer = try MovieWriter(url: url, size: layout.canvas)
         surfaces = Array(repeating: nil, count: sources.count)
@@ -78,13 +100,21 @@ public final class Recorder: NSObject, @unchecked Sendable {
     public func start() async throws {
         do {
             // Sound first, so that it is already there with the first picture.
-            for stream in [audioStream].compactMap({ $0 }) + streams { try await stream.startCapture() }
+            for stream in [audioStream].compactMap({ $0 }) + streams {
+                try await stream.startCapture()
+                // `finish` may have run in the meantime and could not stop a stream that was still starting.
+                guard queue.sync(execute: { phase != .finished }) else {
+                    try? await stream.stopCapture()
+                    return
+                }
+            }
         } catch {
             await finish(error)
             return
         }
         queue.async { [self] in
             guard phase != .finished else { return }
+            running = .now
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .now(), repeating: CaptureConfiguration.frameInterval.seconds)
             timer.setEventHandler { [weak self] in self?.tick() }
@@ -96,16 +126,22 @@ public final class Recorder: NSObject, @unchecked Sendable {
     public func stop() async { await finish(nil) }
 
     private func finish(_ error: Error?) async {
-        let first = queue.sync {
-            guard phase != .finished else { return false }
-            phase = .finished
+        let previous = queue.sync {
+            defer { phase = .finished }
             timer?.cancel()
             timer = nil
-            return true
+            return phase
         }
-        guard first else { return }
+        guard previous != .finished else { return }
+        let error = error ?? queue.sync { loss }
         let end = CMClockGetTime(CMClockGetHostTimeClock())
+        if previous == .waiting {
+            // Report first, because stopping a stream that is still starting may take a while.
+            writer.cancel()
+            handler(.finished(error: error, usable: false))
+        }
         for stream in streams + [audioStream].compactMap({ $0 }) { try? await stream.stopCapture() }
+        guard previous == .recording else { return }
         do {
             try await writer.finish(at: end)
             handler(.finished(error: error, usable: true))
@@ -116,7 +152,12 @@ public final class Recorder: NSObject, @unchecked Sendable {
 
     private func tick() {
         let now = CMClockGetTime(CMClockGetHostTimeClock())
-        if phase == .waiting, surfaces.allSatisfy({ $0 == nil }), created.duration(to: .now) > .seconds(5) {
+        // The writer can fail on audio alone, which still content would hide until the next picture.
+        if let error = writer.error {
+            Task { await finish(error) }
+            return
+        }
+        if phase == .waiting, running.duration(to: .now) > .seconds(5) {
             Task { await finish(Problem.noPicture) }
             return
         }
@@ -135,10 +176,7 @@ public final class Recorder: NSObject, @unchecked Sendable {
             let missing = surfaces.indices.contains { surfaces[$0] == nil && !gone.contains($0) }
             guard !missing || created.duration(to: .now) > .seconds(2) else { return }
         }
-        guard writer.acceptsVideo, let buffer = writer.emptyBuffer() else {
-            if let error = writer.error { Task { await finish(error) } }
-            return
-        }
+        guard writer.acceptsVideo, let buffer = writer.emptyBuffer() else { return }
         compositor.render(surfaces, to: buffer)
         dirty = false
         append(buffer, at: time)
@@ -198,7 +236,8 @@ extension Recorder: SCStreamOutput, SCStreamDelegate {
                 Task { await finish(error) }
                 return
             }
-            // A closed window leaves the stage, the others keep recording.
+            // A window that goes away leaves the stage, the others keep recording.
+            if loss == nil, !sources[index].closed { loss = Problem.lostWindow(error) }
             gone.insert(index)
             surfaces[index] = nil
             dirty = true

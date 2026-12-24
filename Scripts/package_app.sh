@@ -19,6 +19,10 @@ xcrun actool AppIcon.icon --compile "$app/Contents/Resources" --platform macosx 
 # survives new certificates, an Apple Development signature only matches one certificate, ad hoc only one build.
 certificate() { security find-identity -v -p codesigning | awk -v kind="$1" 'index($0, kind) { print $2; exit }'; }
 identity=${SIGN_IDENTITY:-$(certificate "Developer ID Application")}
+if [[ -n ${NOTARIZABLE:-} && -z $identity ]]; then
+    echo "Notarization needs a Developer ID Application certificate." >&2
+    exit 1
+fi
 identity=${identity:-$(certificate "Apple Development")}
 # Notarization requires a secure timestamp, which needs the network. Local builds do without.
 timestamp=--timestamp=none

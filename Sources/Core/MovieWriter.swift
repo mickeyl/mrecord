@@ -61,8 +61,13 @@ final class MovieWriter {
 
     private func drainAudio() {
         while writer.status == .writing, !pendingAudio.isEmpty, audio.isReadyForMoreMediaData {
-            audio.append(pendingAudio.removeFirst())
+            guard audio.append(pendingAudio.removeFirst()) else { return }
         }
+    }
+
+    func cancel() {
+        guard writer.status == .writing else { return }
+        writer.cancelWriting()
     }
 
     func finish(at time: CMTime) async throws {
@@ -71,8 +76,14 @@ final class MovieWriter {
             if writer.status == .writing { writer.cancelWriting() }
             throw error ?? CocoaError(.fileWriteUnknown)
         }
-        drainAudio()
         video.markAsFinished()
+        // The audio input may be busy for a moment, and what is still pending belongs to the movie.
+        for _ in 0..<100 {
+            drainAudio()
+            guard !pendingAudio.isEmpty, writer.status == .writing else { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        guard writer.status == .writing else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
         audio.markAsFinished()
         writer.endSession(atSourceTime: max(time, last))
         await writer.finishWriting()

@@ -56,7 +56,8 @@ different displays.
 - Sources are captured in native pixels. Resampling a window by a single pixel
   is enough to blur its text, so Bildfang crops instead.
 - With windows, you hear the apps they belong to. macOS delivers sound per app,
-  so other windows of the same app are audible, too.
+  so other windows of the same app are audible, too. This does not change when
+  a recorded window is closed.
 - macOS replaces the window buttons with its own sharing indicator while a
   window is being recorded.
 
@@ -75,7 +76,7 @@ mrecord stop
 `mrecord` controls the menu-bar app and starts it if necessary. Commands return
 as soon as they are accepted; `mrecord status` prints `recording` once the first
 picture has been written. The other states are `idle`, `area`, `screen`,
-`windows`, `starting` and `stopping`.
+`windows`, `starting` and `stopping`. `mrecord stop` while `starting` cancels.
 
 Exit codes: `0` accepted, `1` app unavailable, `2` not possible in the current
 state, `64` usage error.

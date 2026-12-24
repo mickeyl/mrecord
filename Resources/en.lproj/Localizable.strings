@@ -26,3 +26,5 @@
 "Windows_CANCEL" = "Cancel";
 "Windows_EMPTY" = "No windows on the visible desktops";
 "Recorder_PICTURE" = "The source delivers no picture. Is the window still visible?";
+"Recorder_LOST" = "A window could not be recorded to the end: %@";
+"Control_PORT" = "The mrecord command cannot reach this copy of Bildfang. Is another one running?";
