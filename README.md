@@ -9,7 +9,7 @@ display**, or **several windows side by side** — always with system audio. The
 trim, export, done. It lives in the menu bar and comes with a command-line
 client called `mrecord`.
 
-There's no account, no cloud, no timeline and no zoom effect. The microphone
+There's no account, no cloud, no multi-track timeline and no zoom effect. The microphone
 stays off.
 
 <p align="center">
@@ -48,6 +48,22 @@ different displays.
 - A window that shrinks while recording is centered in its slot. One that is
   closed may stay visible as its last picture.
 - The picker offers windows on the desktops that are currently visible.
+
+### Trimming and exporting
+
+Drag the yellow handles, or move the playhead and press a key. Playback stays
+within the part you keep.
+
+| Key | Does |
+|---|---|
+| **Space** | Play or pause |
+| **I** / **O** | Start or end here |
+| **←** / **→** | One frame back or forward |
+| **Return** | Export |
+
+Without a cut, the export is an exact copy of the recording. If the file has to
+fit into a mail, enter a maximum size in the save dialog. Bildfang then reduces
+the quality, and if necessary the picture size, until it does.
 
 ### Picture and sound
 

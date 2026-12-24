@@ -6,7 +6,9 @@ only, no Xcode project. macOS 15+, Apple silicon.
 ## Scope
 
 Area, display or several windows, always with system audio, then trim and
-export. No microphone, cloud, accounts, zoom effects or timeline. Push back on
+export. No microphone, cloud, accounts, zoom effects or multi-track timeline.
+The editor trims a single movie. For exports there is a maximum file size, but
+deliberately no choice of formats or quality levels. Push back on
 features that turn this into the kind of recorder it was written to replace.
 
 ## Architecture
@@ -39,6 +41,10 @@ features that turn this into the kind of recorder it was written to replace.
   connected. `Overlays` lets the user click a display instead.
 - `NSApp.activate()` is only a request. After stopping from the menu bar macOS
   may refuse it, so the editor also needs `orderFrontRegardless()`.
+- Views without an intrinsic size, like a player, may collapse in `NSStackView`.
+- An editor without focus swallows the first click, see `DirectHostingView`.
+- `AVPlayer` stops at once when it is started at `forwardPlaybackEndTime`, even
+  if a seek back is under way. `Playback` starts only after the seek.
 - The status item is mirrored to every display, so the pulse redraws the image
   instead of animating a layer.
 

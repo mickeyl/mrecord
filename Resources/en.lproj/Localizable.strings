@@ -16,7 +16,14 @@
 "Recorder_SETTINGS" = "Open System Settings";
 "Recorder_DISPLAY" = "Display unavailable";
 "Editor_EXPORT" = "Export…";
-"Editor_TRIM" = "Trim";
+"Editor_RESET" = "Reset trim";
+"Editor_START" = "Start here (I)";
+"Editor_END" = "End here (O)";
+"Editor_PLAY" = "Play or pause (Space)";
+"Editor_BACK" = "One frame back (←)";
+"Editor_FORWARD" = "One frame forward (→)";
+"Editor_LENGTH" = "Length after trimming";
+"Editor_POSITION" = "Position";
 "Editor_SAVING" = "Exporting…";
 "Editor_ORIGINAL" = "Show original";
 "Editor_FAILED" = "Export failed";
@@ -29,3 +36,9 @@
 "Recorder_PICTURE" = "The source delivers no picture. Is the window still visible?";
 "Recorder_LOST" = "A window could not be recorded to the end: %@";
 "Control_PORT" = "The mrecord command cannot reach this copy of Bildfang. Is another one running?";
+"Limit_TITLE" = "Maximum size:";
+"Limit_NONE" = "no limit";
+"Limit_EXPECTED" = "about %@ without a limit";
+"Limit_INVALID" = "Enter the maximum size as a number of megabytes, or leave it empty.";
+"Limit_SMALL" = "This movie needs at least %@. Allow a larger file or trim more.";
+"Limit_MISSED" = "The movie could not be made small enough. Allow a larger file or trim more.";

@@ -20,7 +20,14 @@ enum R {
         static let Recorder_SETTINGS = NSLocalizedString("Recorder_SETTINGS", comment: "")
         static let Recorder_DISPLAY = NSLocalizedString("Recorder_DISPLAY", comment: "")
         static let Editor_EXPORT = NSLocalizedString("Editor_EXPORT", comment: "")
-        static let Editor_TRIM = NSLocalizedString("Editor_TRIM", comment: "")
+        static let Editor_RESET = NSLocalizedString("Editor_RESET", comment: "")
+        static let Editor_START = NSLocalizedString("Editor_START", comment: "")
+        static let Editor_END = NSLocalizedString("Editor_END", comment: "")
+        static let Editor_PLAY = NSLocalizedString("Editor_PLAY", comment: "")
+        static let Editor_BACK = NSLocalizedString("Editor_BACK", comment: "")
+        static let Editor_FORWARD = NSLocalizedString("Editor_FORWARD", comment: "")
+        static let Editor_LENGTH = NSLocalizedString("Editor_LENGTH", comment: "")
+        static let Editor_POSITION = NSLocalizedString("Editor_POSITION", comment: "")
         static let Editor_SAVING = NSLocalizedString("Editor_SAVING", comment: "")
         static let Editor_ORIGINAL = NSLocalizedString("Editor_ORIGINAL", comment: "")
         static let Editor_FAILED = NSLocalizedString("Editor_FAILED", comment: "")
@@ -34,6 +41,16 @@ enum R {
         static func Recorder_LOST(_ reason: String) -> String {
             String(format: NSLocalizedString("Recorder_LOST", comment: ""), reason)
         }
+        static let Limit_TITLE = NSLocalizedString("Limit_TITLE", comment: "")
+        static let Limit_NONE = NSLocalizedString("Limit_NONE", comment: "")
+        static func Limit_EXPECTED(_ size: String) -> String {
+            String(format: NSLocalizedString("Limit_EXPECTED", comment: ""), size)
+        }
+        static let Limit_INVALID = NSLocalizedString("Limit_INVALID", comment: "")
+        static func Limit_SMALL(_ size: String) -> String {
+            String(format: NSLocalizedString("Limit_SMALL", comment: ""), size)
+        }
+        static let Limit_MISSED = NSLocalizedString("Limit_MISSED", comment: "")
         static let Control_PORT = NSLocalizedString("Control_PORT", comment: "")
     }
 }

@@ -16,7 +16,14 @@
 "Recorder_SETTINGS" = "Systemeinstellungen öffnen";
 "Recorder_DISPLAY" = "Bildschirm nicht verfügbar";
 "Editor_EXPORT" = "Exportieren …";
-"Editor_TRIM" = "Kürzen";
+"Editor_RESET" = "Schnitt zurücksetzen";
+"Editor_START" = "Hier beginnen (I)";
+"Editor_END" = "Hier enden (O)";
+"Editor_PLAY" = "Abspielen oder anhalten (Leertaste)";
+"Editor_BACK" = "Ein Bild zurück (←)";
+"Editor_FORWARD" = "Ein Bild vor (→)";
+"Editor_LENGTH" = "Länge nach dem Kürzen";
+"Editor_POSITION" = "Position";
 "Editor_SAVING" = "Export läuft …";
 "Editor_ORIGINAL" = "Original zeigen";
 "Editor_FAILED" = "Export fehlgeschlagen";
@@ -29,3 +36,9 @@
 "Recorder_PICTURE" = "Die Quelle liefert kein Bild. Ist das Fenster noch sichtbar?";
 "Recorder_LOST" = "Ein Fenster konnte nicht bis zum Ende aufgenommen werden: %@";
 "Control_PORT" = "Der Befehl mrecord erreicht diese Kopie von Bildfang nicht. Läuft noch eine andere?";
+"Limit_TITLE" = "Maximale Größe:";
+"Limit_NONE" = "unbegrenzt";
+"Limit_EXPECTED" = "ohne Grenze etwa %@";
+"Limit_INVALID" = "Bitte die maximale Größe als Zahl in Megabyte angeben oder leer lassen.";
+"Limit_SMALL" = "Dieser Film braucht mindestens %@. Bitte eine größere Datei erlauben oder stärker kürzen.";
+"Limit_MISSED" = "Der Film ließ sich nicht klein genug machen. Bitte eine größere Datei erlauben oder stärker kürzen.";
