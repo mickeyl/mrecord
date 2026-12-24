@@ -5,12 +5,15 @@ macOS 15 oder neuer. Eine Menüleisten-App mit Systemton, ohne Mikrofon, Cloud o
 ## Start
 
 ```sh
-Scripts/package_app.sh
-open build/Bildfang.app
-build/mrecord status
+make run
+mrecord status
 ```
 
-Zum Bauen braucht es Xcode 26 oder neuer mit Swift 6.2 und Icon Composer. Das Skript signiert mit dem ersten Apple-Development-Zertifikat im Schlüsselbund, damit die Aufnahmefreigabe neue Builds übersteht. SIGN_IDENTITY wählt ein anderes, ohne Zertifikat wird ad hoc signiert. Vor dem Austausch die App beenden. Tests mit `swift test`.
+Zum Bauen braucht es Xcode 26 oder neuer mit Swift 6.2 und Icon Composer. `make run` installiert Bildfang.app nach /Applications und mrecord nach ~/.local/bin und startet die App. `make` zeigt alle Ziele. Signiert wird mit Developer ID, sonst mit Apple Development, sonst ad hoc. SIGN_IDENTITY wählt ein bestimmtes Zertifikat.
+
+Fragt macOS trotz erteilter Freigabe erneut, gehört der Eintrag zu einer früheren Signatur. Dann hilft `make reset-permission`, danach einmal neu freigeben.
+
+Tests mit `make test`.
 
 **⌃⌥⌘R** öffnet die Auswahl. Alternativ auf die Sucherecken in der Menüleiste klicken.
 
@@ -29,15 +32,15 @@ Das Original bleibt in `~/Movies/Bildfang`. **Kürzen** öffnet die nativen Schn
 ## Terminal
 
 ```sh
-build/mrecord area
-build/mrecord screen
-build/mrecord windows
-build/mrecord displays --json
-build/mrecord screen --display 9
-build/mrecord status
-build/mrecord stop
+mrecord area
+mrecord screen
+mrecord windows
+mrecord displays --json
+mrecord screen --display 9
+mrecord status
+mrecord stop
 ```
 
-Die 9 ist ein Beispiel. Aktuelle IDs über `build/mrecord displays` ermitteln. `toggle` entspricht dem globalen Shortcut. Der Client startet die benachbarte App bei Bedarf. Der Rückgabewert 0 bestätigt die Annahme eines Befehls. Die Auswahl, die Aufnahme und das Finalisieren laufen asynchron. Erst der Status `recording` bestätigt den Aufnahmestart. Weitere Zustände sind `idle`, `area`, `screen`, `windows`, `starting` und `stopping`. Fehlercodes 1 für Verbindungsfehler, 2 für unpassenden Zustand, 64 für falsche Argumente.
+Die 9 ist ein Beispiel. Aktuelle IDs über `mrecord displays` ermitteln. `toggle` entspricht dem globalen Shortcut. Der Client startet die App bei Bedarf. Der Rückgabewert 0 bestätigt die Annahme eines Befehls. Die Auswahl, die Aufnahme und das Finalisieren laufen asynchron. Erst der Status `recording` bestätigt den Aufnahmestart. Weitere Zustände sind `idle`, `area`, `screen`, `windows`, `starting` und `stopping`. Fehlercodes 1 für Verbindungsfehler, 2 für unpassenden Zustand, 64 für falsche Argumente.
 
-Für die dauerhafte Nutzung Bildfang.app nach Programme kopieren und mrecord in ein Verzeichnis im PATH legen. Zum Entfernen die App beenden und beide Dateien löschen. Die Aufnahmen bleiben dabei erhalten.
+**Bei der Anmeldung öffnen** im Menü startet Bildfang automatisch. Vor dem Entfernen dort abschalten, dann `make uninstall`. Die Aufnahmen bleiben erhalten.

@@ -80,6 +80,8 @@ final class App: NSObject, NSApplicationDelegate {
         }
         menu.addItem(.separator())
         add(R.L.Menu_FILES, "folder", "", #selector(files))
+        add(R.L.Menu_LOGIN, "person.crop.circle", "", #selector(toggleLoginItem))
+        menu.items.last?.state = LoginItem.enabled ? .on : .off
         if session == nil { add(R.L.Menu_QUIT, "power", "", #selector(quit)) }
         if let button = item.button {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
@@ -91,6 +93,13 @@ final class App: NSObject, NSApplicationDelegate {
             try FileManager.default.createDirectory(at: Session.folder, withIntermediateDirectories: true)
             NSWorkspace.shared.open(Session.folder)
         } catch { alert(error) }
+    }
+    @objc func toggleLoginItem() {
+        do { try LoginItem.toggle() } catch { alert(error) }
+    }
+    // Quitting while recording would leave an unfinished movie behind.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        session == nil ? .terminateNow : .terminateCancel
     }
     @objc func quit() { NSApp.terminate(nil) }
     @objc func choose(_ sender: NSMenuItem) {

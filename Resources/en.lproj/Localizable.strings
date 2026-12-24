@@ -3,6 +3,7 @@
 "Menu_WINDOWS" = "Windows";
 "Menu_STOP" = "Stop recording";
 "Menu_QUIT" = "Quit";
+"Menu_LOGIN" = "Open at login";
 "Menu_FILES" = "Show recordings";
 "Menu_BUSY" = "Preparing recording…";
 "Menu_FINISH" = "Saving recording…";
@@ -11,6 +12,7 @@
 "Menu_CONFLICT" = "⌃⌥⌘R is unavailable. Use the menu bar.";
 "Area_HINT" = "Drag to record   ·   Esc to cancel";
 "Recorder_PERMISSION" = "Allow Screen & System Audio Recording in System Settings and restart Bildfang.";
+"Recorder_SETTINGS" = "Open System Settings";
 "Recorder_DISPLAY" = "Display unavailable";
 "Editor_EXPORT" = "Export…";
 "Editor_TRIM" = "Trim";

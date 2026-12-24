@@ -11,7 +11,7 @@ extension App: SCContentSharingPickerObserver {
         }
         guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
             cancel()
-            alert(Failure(R.L.Recorder_PERMISSION))
+            explainPermission()
             return
         }
         if let display {
@@ -29,6 +29,16 @@ extension App: SCContentSharingPickerObserver {
         } else {
             area.show(capture, cancel: cancel)
         }
+    }
+
+    private func explainPermission() {
+        let alert = NSAlert()
+        alert.messageText = R.L.Recorder_PERMISSION
+        alert.addButton(withTitle: R.L.Recorder_SETTINGS)
+        alert.addButton(withTitle: R.L.Windows_CANCEL)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        NSWorkspace.shared.open(
+            URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
     }
 
     private func presentScreenPicker() {

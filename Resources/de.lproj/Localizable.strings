@@ -3,6 +3,7 @@
 "Menu_WINDOWS" = "Fenster";
 "Menu_STOP" = "Aufnahme stoppen";
 "Menu_QUIT" = "Beenden";
+"Menu_LOGIN" = "Bei der Anmeldung öffnen";
 "Menu_FILES" = "Aufnahmen zeigen";
 "Menu_BUSY" = "Aufnahme wird vorbereitet …";
 "Menu_FINISH" = "Aufnahme wird gesichert …";
@@ -11,6 +12,7 @@
 "Menu_CONFLICT" = "⌃⌥⌘R ist belegt. Bitte die Menüleiste verwenden.";
 "Area_HINT" = "Bereich aufziehen   ·   Esc zum Abbrechen";
 "Recorder_PERMISSION" = "Bitte Bildschirm- und Systemaudioaufnahme in den Systemeinstellungen erlauben und Bildfang neu starten.";
+"Recorder_SETTINGS" = "Systemeinstellungen öffnen";
 "Recorder_DISPLAY" = "Bildschirm nicht verfügbar";
 "Editor_EXPORT" = "Exportieren …";
 "Editor_TRIM" = "Kürzen";
