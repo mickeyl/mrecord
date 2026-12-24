@@ -10,6 +10,7 @@
 "Menu_CANCEL" = "Cancel selection";
 "Menu_HEADER" = "With system audio   ⌃⌥⌘R";
 "Menu_CONFLICT" = "⌃⌥⌘R is unavailable. Use the menu bar.";
+"Screen_HINT" = "Click to record   ·   Esc to cancel";
 "Area_HINT" = "Drag to record   ·   Esc to cancel";
 "Recorder_PERMISSION" = "Allow Screen & System Audio Recording in System Settings and restart Bildfang.";
 "Recorder_SETTINGS" = "Open System Settings";

@@ -35,6 +35,10 @@ features that turn this into the kind of recorder it was written to replace.
   Developer ID and test the copy in `/Applications` that was opened through
   Launch Services. A binary started from a shell uses the terminal's permission
   and proves nothing.
+- `SCContentSharingPicker` does not offer every display when several are
+  connected. `Overlays` lets the user click a display instead.
+- `NSApp.activate()` is only a request. After stopping from the menu bar macOS
+  may refuse it, so the editor also needs `orderFrontRegardless()`.
 - The status item is mirrored to every display, so the pulse redraws the image
   instead of animating a layer.
 

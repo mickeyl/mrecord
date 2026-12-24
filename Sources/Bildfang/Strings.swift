@@ -14,6 +14,7 @@ enum R {
         static let Menu_CANCEL = NSLocalizedString("Menu_CANCEL", comment: "")
         static let Menu_HEADER = NSLocalizedString("Menu_HEADER", comment: "")
         static let Menu_CONFLICT = NSLocalizedString("Menu_CONFLICT", comment: "")
+        static let Screen_HINT = NSLocalizedString("Screen_HINT", comment: "")
         static let Area_HINT = NSLocalizedString("Area_HINT", comment: "")
         static let Recorder_PERMISSION = NSLocalizedString("Recorder_PERMISSION", comment: "")
         static let Recorder_SETTINGS = NSLocalizedString("Recorder_SETTINGS", comment: "")

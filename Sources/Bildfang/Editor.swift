@@ -58,7 +58,7 @@ final class Editor: NSObject, NSWindowDelegate {
     private func fitToMovie() async {
         guard let track = try? await item.asset.loadTracks(withMediaType: .video).first,
             let pixels = try? await track.load(.naturalSize), pixels.width > 0, pixels.height > 0,
-            let screen = NSScreen.main, let content = window.contentView
+            let screen = Self.screen, let content = window.contentView
         else { return }
         content.layoutSubtreeIfNeeded()
         let controls = content.frame.height - player.frame.height
@@ -75,9 +75,16 @@ final class Editor: NSObject, NSWindowDelegate {
                 y: (screen.visibleFrame.midY - window.frame.height / 2).rounded()))
     }
 
+    /// The display in use, which is not necessarily the one with the key window of a menu-bar app.
+    private static var screen: NSScreen? {
+        NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main
+    }
+
     func activate() {
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        // macOS may refuse to activate a menu-bar app, and the editor would open behind all other windows.
+        window.orderFrontRegardless()
     }
 
     func windowWillClose(_ notification: Notification) {

@@ -1,11 +1,13 @@
 import AppKit
-import Core
 
+/// Covers every display with a view to choose from. Used instead of the macOS picker, which may not
+/// offer every display when several are connected.
 @MainActor
-final class Area {
+final class Overlays {
     private var panels = [NSPanel]()
+    private var monitor: Any?
 
-    func show(_ completion: @escaping (CGDirectDisplayID, CGRect) -> Void, cancel: @escaping () -> Void) {
+    func show(cancel: @escaping () -> Void, view: (NSScreen, CGDirectDisplayID) -> NSView) {
         for screen in NSScreen.screens {
             guard let id = screen.deviceDescription[.init("NSScreenNumber")] as? UInt32 else { continue }
             let panel = SelectionPanel(
@@ -17,10 +19,7 @@ final class Area {
             panel.isOpaque = false
             panel.backgroundColor = .clear
             panel.hidesOnDeactivate = false
-            let overlay = Overlay(frame: CGRect(origin: .zero, size: screen.frame.size))
-            overlay.selected = { completion(id, $0) }
-            overlay.cancel = cancel
-            panel.contentView = overlay
+            panel.contentView = view(screen, id)
             panel.orderFrontRegardless()
             panels.append(panel)
         }
@@ -38,49 +37,14 @@ final class Area {
         }
     }
 
-    private var monitor: Any?
     func hide() {
         panels.forEach { $0.orderOut(nil) }
         panels.removeAll()
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
     }
-}
 
-private final class SelectionPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-}
-
-private final class Overlay: NSView {
-    var selected: ((CGRect) -> Void)?
-    var cancel: (() -> Void)?
-    private var origin = CGPoint.zero
-    private var rect: CGRect?
-    override var isFlipped: Bool { true }
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-    override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
-    override func rightMouseDown(with event: NSEvent) { cancel?() }
-    override func mouseDown(with event: NSEvent) {
-        origin = convert(event.locationInWindow, from: nil)
-    }
-    override func mouseDragged(with event: NSEvent) {
-        rect = Geometry.crop(from: origin, to: convert(event.locationInWindow, from: nil), in: bounds)
-        needsDisplay = true
-    }
-    override func mouseUp(with event: NSEvent) {
-        mouseDragged(with: event)
-        if let rect { selected?(rect) }
-    }
-    override func draw(_ dirtyRect: NSRect) {
-        NSColor.black.withAlphaComponent(0.38).setFill()
-        bounds.fill()
-        if let rect {
-            NSColor.clear.setFill()
-            rect.fill(using: .copy)
-            NSColor.white.setStroke()
-            NSBezierPath(rect: rect).stroke()
-        }
-        let text = rect.map { "\(Int($0.width)) × \(Int($0.height))" } ?? R.L.Area_HINT
+    static func draw(_ text: String, in bounds: CGRect) {
         let label = NSAttributedString(
             string: text,
             attributes: [
@@ -93,4 +57,8 @@ private final class Overlay: NSView {
         ).fill()
         label.draw(at: point)
     }
+}
+
+private final class SelectionPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
 }

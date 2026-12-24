@@ -2,13 +2,9 @@ import AppKit
 import Core
 @preconcurrency import ScreenCaptureKit
 
-extension App: SCContentSharingPickerObserver {
+extension App {
     func select(_ command: Command, display: UInt32?) {
         NSApp.activate()
-        if command == .screen, display == nil {
-            presentScreenPicker()
-            return
-        }
         guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
             cancel()
             explainPermission()
@@ -27,7 +23,18 @@ extension App: SCContentSharingPickerObserver {
                     alert($0)
                 })
         } else {
-            area.show(capture, cancel: cancel)
+            overlays.show(cancel: cancel) { screen, id in
+                if command == .screen {
+                    let view = ScreenView(screen)
+                    view.selected = { self.capture(id, crop: nil) }
+                    view.cancel = self.cancel
+                    return view
+                }
+                let view = AreaView(frame: CGRect(origin: .zero, size: screen.frame.size))
+                view.selected = { self.capture(id, crop: $0) }
+                view.cancel = self.cancel
+                return view
+            }
         }
     }
 
@@ -41,17 +48,8 @@ extension App: SCContentSharingPickerObserver {
             URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
     }
 
-    private func presentScreenPicker() {
-        var config = SCContentSharingPickerConfiguration()
-        config.allowedPickerModes = .singleDisplay
-        config.allowsChangingSelectedContent = false
-        picker.defaultConfiguration = config
-        picker.isActive = true
-        picker.present(using: .display)
-    }
-
     private func capture(_ id: CGDirectDisplayID, crop: CGRect?) {
-        area.hide()
+        overlays.hide()
         state = .starting
         Task {
             do {
@@ -65,25 +63,6 @@ extension App: SCContentSharingPickerObserver {
                 cancel()
                 alert(error)
             }
-        }
-    }
-
-    nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {
-        Task { @MainActor in if state == .screen { cancel() } }
-    }
-    nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
-        Task { @MainActor in
-            guard state == .screen else { return }
-            cancel()
-            alert(error)
-        }
-    }
-    nonisolated func contentSharingPicker(
-        _ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter, for stream: SCStream?
-    ) {
-        Task { @MainActor in
-            guard state == .screen else { return }
-            start([.init(filter)])
         }
     }
 

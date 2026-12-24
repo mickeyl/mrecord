@@ -13,17 +13,15 @@ final class App: NSObject, NSApplicationDelegate {
 
     enum State: String { case idle, area, screen, windows, starting, recording, stopping }
     let control = Control()
-    let area = Area()
+    let overlays = Overlays()
     let windowPicker = WindowPicker()
     private let pulse = Pulse()
-    let picker = SCContentSharingPicker.shared
     var session: Session?
     var editors = [URL: Editor]()
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     var state = State.idle { didSet { refresh() } }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        picker.add(self)
         item.button?.target = self
         item.button?.action = #selector(menu)
         refresh()
@@ -74,7 +72,7 @@ final class App: NSObject, NSApplicationDelegate {
                 add(R.L.Menu_AREA, "viewfinder", "a", #selector(choose), .area)
                 add(R.L.Menu_SCREEN, "display", "b", #selector(choose), .screen)
                 add(R.L.Menu_WINDOWS, "macwindow.on.rectangle", "c", #selector(choose), .windows)
-            case .area, .windows: add(R.L.Menu_CANCEL, "xmark", "", #selector(cancel))
+            case .area, .screen, .windows: add(R.L.Menu_CANCEL, "xmark", "", #selector(cancel))
             case .starting: add(R.L.Windows_CANCEL, "xmark", "", #selector(cancelStart))
             case .stopping: add(R.L.Menu_FINISH, "clock", "", nil)
             default: add(R.L.Menu_BUSY, "clock", "", nil)
@@ -109,9 +107,8 @@ final class App: NSObject, NSApplicationDelegate {
         }
     }
     @objc func cancel() {
-        area.hide()
+        overlays.hide()
         windowPicker.hide()
-        picker.isActive = false
         state = .idle
     }
 
@@ -126,7 +123,7 @@ final class App: NSObject, NSApplicationDelegate {
                     menu()
                 }
                 return "menu"
-            case .toggle where state == .area || state == .windows: cancel()
+            case .toggle where [.area, .screen, .windows].contains(state): cancel()
             case .stop, .toggle:
                 if state == .starting, session == nil {
                     cancel()

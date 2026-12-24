@@ -10,6 +10,7 @@
 "Menu_CANCEL" = "Auswahl abbrechen";
 "Menu_HEADER" = "Mit Systemton   ⌃⌥⌘R";
 "Menu_CONFLICT" = "⌃⌥⌘R ist belegt. Bitte die Menüleiste verwenden.";
+"Screen_HINT" = "Klicken zum Aufnehmen   ·   Esc zum Abbrechen";
 "Area_HINT" = "Bereich aufziehen   ·   Esc zum Abbrechen";
 "Recorder_PERMISSION" = "Bitte Bildschirm- und Systemaudioaufnahme in den Systemeinstellungen erlauben und Bildfang neu starten.";
 "Recorder_SETTINGS" = "Systemeinstellungen öffnen";

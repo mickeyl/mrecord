@@ -25,7 +25,7 @@ Press **⌃⌥⌘R** or click the viewfinder corners in the menu bar, then press
 | Key | Records |
 |---|---|
 | **A** | An area. Drag and release. Esc cancels. |
-| **B** | A display, chosen in the macOS picker. |
+| **B** | A display. Click the one you want. Esc cancels. |
 | **C** | One or more windows. Click them in the order you want them, then press Return. |
 
 While recording, the menu-bar icon turns into a slowly pulsing red square.
@@ -106,8 +106,8 @@ This builds Bildfang, installs it to `/Applications`, links `mrecord` into
 
 ### Permission
 
-macOS asks for *Screen & System Audio Recording* the first time you record an
-area or a window. Grant it, then let macOS restart the app.
+macOS asks for *Screen & System Audio Recording* the first time you record.
+Grant it, then let macOS restart the app.
 
 The permission is tied to the code signature. If you build from source without a
 certificate, every build looks like a new app. Should macOS keep asking although
