@@ -2,7 +2,7 @@
 
 All notable user-facing changes to Bildfang are documented in this file.
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-24
 
 - Trim in a new editor with pictures, waveform, handles and keyboard control.
 - Optionally limit the file size when exporting.
