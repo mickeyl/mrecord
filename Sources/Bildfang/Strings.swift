@@ -1,0 +1,32 @@
+import Foundation
+
+enum R {
+    enum L {
+        static let Menu_AREA = NSLocalizedString("Menu_AREA", comment: "")
+        static let Menu_SCREEN = NSLocalizedString("Menu_SCREEN", comment: "")
+        static let Menu_WINDOWS = NSLocalizedString("Menu_WINDOWS", comment: "")
+        static let Menu_STOP = NSLocalizedString("Menu_STOP", comment: "")
+        static let Menu_QUIT = NSLocalizedString("Menu_QUIT", comment: "")
+        static let Menu_FILES = NSLocalizedString("Menu_FILES", comment: "")
+        static let Menu_BUSY = NSLocalizedString("Menu_BUSY", comment: "")
+        static let Menu_FINISH = NSLocalizedString("Menu_FINISH", comment: "")
+        static let Menu_CANCEL = NSLocalizedString("Menu_CANCEL", comment: "")
+        static let Menu_HEADER = NSLocalizedString("Menu_HEADER", comment: "")
+        static let Menu_CONFLICT = NSLocalizedString("Menu_CONFLICT", comment: "")
+        static let Area_HINT = NSLocalizedString("Area_HINT", comment: "")
+        static let Recorder_PERMISSION = NSLocalizedString("Recorder_PERMISSION", comment: "")
+        static let Recorder_DISPLAY = NSLocalizedString("Recorder_DISPLAY", comment: "")
+        static let Editor_EXPORT = NSLocalizedString("Editor_EXPORT", comment: "")
+        static let Editor_TRIM = NSLocalizedString("Editor_TRIM", comment: "")
+        static let Editor_SAVING = NSLocalizedString("Editor_SAVING", comment: "")
+        static let Editor_ORIGINAL = NSLocalizedString("Editor_ORIGINAL", comment: "")
+        static let Editor_FAILED = NSLocalizedString("Editor_FAILED", comment: "")
+        static let Editor_AUDIO = NSLocalizedString("Editor_AUDIO", comment: "")
+        static let Windows_TITLE = NSLocalizedString("Windows_TITLE", comment: "")
+        static let Windows_HINT = NSLocalizedString("Windows_HINT", comment: "")
+        static let Windows_RECORD = NSLocalizedString("Windows_RECORD", comment: "")
+        static let Windows_CANCEL = NSLocalizedString("Windows_CANCEL", comment: "")
+        static let Windows_EMPTY = NSLocalizedString("Windows_EMPTY", comment: "")
+        static let Recorder_PICTURE = NSLocalizedString("Recorder_PICTURE", comment: "")
+    }
+}
