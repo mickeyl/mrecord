@@ -11,9 +11,9 @@ struct Client: AsyncParsableCommand {
             mrecord screen     Pick a display and record with system audio.
             mrecord displays   List IDs and names. Use mrecord screen --display ID.
             mrecord stop       Finish recording and open the trim editor.
-            Originals stay in ~/Movies/Bildfang. Commands launch the adjacent app if needed.
+            Originals stay in ~/Movies/Bildfang. Commands launch the app if needed.
             Exit 0 for accepted commands, 1 for unavailable app, 2 for invalid state, 64 for usage.
-            """, version: "0.1.0")
+            """, version: version)
     @Argument(help: "displays | area | screen | windows | stop | status | toggle")
     var action: String
 
@@ -54,16 +54,15 @@ struct Client: AsyncParsableCommand {
         let name = portName as CFString
         var port = CFMessagePortCreateRemote(nil, name)
         if port == nil {
-            let neighbor = Bundle.main.executableURL!.resolvingSymlinksInPath()
-                .deletingLastPathComponent().appendingPathComponent("Bildfang.app")
-            let app =
-                FileManager.default.fileExists(atPath: neighbor.path)
-                ? neighbor : NSWorkspace.shared.urlForApplication(withBundleIdentifier: "de.vanille-media.Bildfang")
-            guard let app else { throw CleanExitFailure.unavailable }
+            guard let app = Self.enclosingApp ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+            else { throw CleanExitFailure.unavailable }
             let config = NSWorkspace.OpenConfiguration()
             config.activates = false
-            _ = try await NSWorkspace.shared.openApplication(at: app, configuration: config)
-            for _ in 0..<50 {
+            for attempt in 0..<50 {
+                // Launch Services briefly refuses to start an app whose previous instance is still quitting.
+                if attempt % 10 == 0 {
+                    _ = try? await NSWorkspace.shared.openApplication(at: app, configuration: config)
+                }
                 port = CFMessagePortCreateRemote(nil, name)
                 if port != nil { break }
                 try await Task.sleep(for: .milliseconds(100))
@@ -82,6 +81,13 @@ struct Client: AsyncParsableCommand {
             throw ExitCode(2)
         }
         print(reply)
+    }
+
+    /// The client ships inside the app and is usually reached through a symbolic link in the PATH.
+    private static var enclosingApp: URL? {
+        let app = Bundle.main.executableURL!.resolvingSymlinksInPath()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        return app.pathExtension == "app" ? app : nil
     }
 
     enum CleanExitFailure: LocalizedError {

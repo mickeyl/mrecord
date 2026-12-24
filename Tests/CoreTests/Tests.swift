@@ -10,6 +10,13 @@ import Testing
     #expect(Geometry.crop(from: .zero, to: CGPoint(x: 3, y: 3), in: bounds) == nil)
 }
 
+@Test func clientAndAppShareOneVersion() throws {
+    let url = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/Info.plist")
+    let info = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any]
+    #expect(info?["CFBundleShortVersionString"] as? String == version)
+    #expect(info?["CFBundleIdentifier"] as? String == bundleID)
+}
+
 @Test func movieExport() async throws {
     let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

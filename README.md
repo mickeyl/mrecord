@@ -1,46 +1,129 @@
-# Bildfang · mrecord
+<p align="center">
+  <img src="docs/images/icon.png" alt="Bildfang icon: two viewfinder corners around a red recording dot" width="128">
+</p>
 
-macOS 15 oder neuer. Eine Menüleisten-App mit Systemton, ohne Mikrofon, Cloud oder Konto. AppKit, ScreenCaptureKit und AVKit. Der Swift-Client steuert dieselbe App über einen lokalen CFMessagePort.
+# Bildfang
 
-## Start
+A screen recorder for macOS that does three things: record **an area**, **a
+display**, or **several windows side by side** — always with system audio. Then
+trim, export, done. It lives in the menu bar and comes with a command-line
+client called `mrecord`.
 
-```sh
-make run
-mrecord status
-```
+There's no account, no cloud, no timeline and no zoom effect. The microphone
+stays off.
 
-Zum Bauen braucht es Xcode 26 oder neuer mit Swift 6.2 und Icon Composer. `make run` installiert Bildfang.app nach /Applications und mrecord nach ~/.local/bin und startet die App. `make` zeigt alle Ziele. Signiert wird mit Developer ID, sonst mit Apple Development, sonst ad hoc. SIGN_IDENTITY wählt ein bestimmtes Zertifikat.
+<p align="center">
+  <img src="docs/images/stage.png" alt="Bildfang's editor after recording three windows: a code editor, an oscilloscope and a serial monitor, arranged side by side on a dark stage" width="920">
+</p>
 
-Fragt macOS trotz erteilter Freigabe erneut, gehört der Eintrag zu einer früheren Signatur. Dann hilft `make reset-permission`, danach einmal neu freigeben.
+*Bildfang* is German for “picture catch”.
 
-Tests mit `make test`.
+## Recording
 
-**⌃⌥⌘R** öffnet die Auswahl. Alternativ auf die Sucherecken in der Menüleiste klicken.
+Press **⌃⌥⌘R** or click the viewfinder corners in the menu bar, then press one key:
 
-- **A · Bereich** Auf einem Display ziehen und loslassen. Esc oder Rechtsklick bricht ab. Die Auswahl ist auf einen Monitor begrenzt.
-- **B · Bildschirm** Den gewünschten Monitor im macOS-Dialog auswählen.
-- **C · Fenster** Ein oder mehrere Fenster anklicken, Return startet. Die Klickreihenfolge bestimmt die Anordnung.
+| Key | Records |
+|---|---|
+| **A** | An area. Drag and release. Esc cancels. |
+| **B** | A display, chosen in the macOS picker. |
+| **C** | One or more windows. Click them in the order you want them, then press Return. |
 
-Mehrere Fenster stehen auf einer virtuellen Bühne nebeneinander, unabhängig von Position, Monitor und Überdeckung. Auf dem Schreibtisch bewegt sich nichts. Wird die Reihe breiter als 8192 Pixel, bricht sie um, erst danach wird skaliert. Angeboten werden Fenster der gerade sichtbaren Schreibtische. Die Bühne behält ihre Größe: Ein verkleinertes Fenster wird zentriert, ein geschlossenes kann als letztes Bild stehen bleiben.
+While recording, the menu-bar icon turns into a slowly pulsing red square.
+Click it, or press **⌃⌥⌘R** again, to stop. A small editor opens where you can
+trim and export. The original always stays in `~/Movies/Bildfang`.
 
-Das langsam pulsierende rote Quadrat zeigt die laufende Aufnahme an (ohne Pulsieren bei »Bewegung reduzieren«). Ein Klick darauf oder erneut **⌃⌥⌘R** stoppt sie. Für Bereiche, Fenster und direkte Monitorwahl braucht Bildfang die Freigabe unter Systemeinstellungen → Datenschutz & Sicherheit → Bildschirm- & Systemaudioaufnahme. Falls macOS dazu auffordert, Bildfang neu starten.
+### The stage
 
-Die Aufnahme enthält den von macOS für die Auswahl gelieferten Systemton. Bei der Fensterwahl kann der Ton anderer Fenster derselben App enthalten sein. Geschützte Inhalte können fehlen. MP4 (HEVC, konstante Qualität) mit bis zu 30 Bildern/s in nativer Pixelgröße, bis zu 20 Megapixel. Farbe wird wie bei Video üblich mit halber Auflösung gespeichert (4:2:0).
+<p align="center">
+  <img src="docs/images/window-picker.png" alt="Bildfang's window picker with three selected windows, numbered in the order they will appear" width="640">
+</p>
 
-Das Original bleibt in `~/Movies/Bildfang`. **Kürzen** öffnet die nativen Schnittgriffe. Schnitt bestätigen und **Exportieren …** wählen. Ein ungekürzter Export kopiert die Datei, ein Schnitt kodiert neu. Frühere Aufnahmen lassen sich mit `open -a Bildfang datei.mp4` wieder öffnen. Originale bei Bedarf im Finder löschen.
+Several windows are recorded individually and put next to each other in the
+movie. Nothing moves on your desktop. The windows may overlap or sit on
+different displays.
 
-## Terminal
+- The order in which you click is the order from left to right.
+- Windows keep their native pixels. A row that gets too wide for the encoder
+  wraps before anything is scaled down.
+- A window that shrinks while recording is centered in its slot. One that is
+  closed may stay visible as its last picture.
+- The picker offers windows on the desktops that are currently visible.
+
+### Picture and sound
+
+- MP4 with HEVC at constant quality, up to 30 frames per second and about 20
+  megapixels, plus AAC stereo.
+- Sources are captured in native pixels. Resampling a window by a single pixel
+  is enough to blur its text, so Bildfang crops instead.
+- With windows, you hear the apps they belong to. macOS delivers sound per app,
+  so other windows of the same app are audible, too.
+- macOS replaces the window buttons with its own sharing indicator while a
+  window is being recorded.
+
+## Command line
 
 ```sh
 mrecord area
-mrecord screen
 mrecord windows
-mrecord displays --json
-mrecord screen --display 9
+mrecord screen                 # asks which display
+mrecord displays               # list displays with their IDs, --json for scripts
+mrecord screen --display 9     # record a display without asking
 mrecord status
 mrecord stop
 ```
 
-Die 9 ist ein Beispiel. Aktuelle IDs über `mrecord displays` ermitteln. `toggle` entspricht dem globalen Shortcut. Der Client startet die App bei Bedarf. Der Rückgabewert 0 bestätigt die Annahme eines Befehls. Die Auswahl, die Aufnahme und das Finalisieren laufen asynchron. Erst der Status `recording` bestätigt den Aufnahmestart. Weitere Zustände sind `idle`, `area`, `screen`, `windows`, `starting` und `stopping`. Fehlercodes 1 für Verbindungsfehler, 2 für unpassenden Zustand, 64 für falsche Argumente.
+`mrecord` controls the menu-bar app and starts it if necessary. Commands return
+as soon as they are accepted; `mrecord status` prints `recording` once the first
+picture has been written. The other states are `idle`, `area`, `screen`,
+`windows`, `starting` and `stopping`.
 
-**Bei der Anmeldung öffnen** im Menü startet Bildfang automatisch. Vor dem Entfernen dort abschalten, dann `make uninstall`. Die Aufnahmen bleiben erhalten.
+Exit codes: `0` accepted, `1` app unavailable, `2` not possible in the current
+state, `64` usage error.
+
+## Installing
+
+Bildfang needs macOS 15 or later on Apple silicon.
+
+### Homebrew
+
+```sh
+brew install --cask mickeyl/formulae/bildfang
+```
+
+This installs the app and puts `mrecord` into your path.
+
+### From source
+
+With Xcode 26 or later:
+
+```sh
+make run
+```
+
+This builds Bildfang, installs it to `/Applications`, links `mrecord` into
+`~/.local/bin` and starts the app. `make` lists all targets.
+
+### Permission
+
+macOS asks for *Screen & System Audio Recording* the first time you record an
+area or a window. Grant it, then let macOS restart the app.
+
+The permission is tied to the code signature. If you build from source without a
+certificate, every build looks like a new app. Should macOS keep asking although
+the switch is on, run `make reset-permission` and grant it once more.
+
+### Uninstalling
+
+Turn off **Open at login** in the menu if you enabled it, then run
+`brew uninstall --cask bildfang` or `make uninstall`. Your recordings stay.
+
+## Why another screen recorder?
+
+macOS 27 records system audio on its own, so if you need one window or one
+display, <kbd>⇧⌘5</kbd> may be all you want. Bildfang exists for the stage, for
+the command line, and for going from a shortcut to a trimmed movie without
+an application in between.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

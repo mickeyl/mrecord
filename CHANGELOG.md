@@ -1,0 +1,15 @@
+# Changelog
+
+All notable user-facing changes to Bildfang are documented in this file.
+
+## [1.0.0] - Unreleased
+
+First public version.
+
+- Record an area, a display or several windows from the menu bar, always with
+  system audio.
+- Arrange several windows side by side on a virtual stage, in native pixels and
+  without moving them on the desktop.
+- Trim and export in a small editor. The original recording is kept.
+- Control everything from the command line with `mrecord`.
+- Open at login.
