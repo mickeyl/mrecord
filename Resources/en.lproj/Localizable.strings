@@ -42,3 +42,7 @@
 "Limit_INVALID" = "Enter the maximum size as a number of megabytes, or leave it empty.";
 "Limit_SMALL" = "This movie needs at least %@. Allow a larger file or trim more.";
 "Limit_MISSED" = "The movie could not be made small enough. Allow a larger file or trim more.";
+"Menu_ABOUT" = "About Bildfang";
+"About_CREDITS" = "Free and open source from Vanille Media";
+"About_MORE" = "More apps and tools";
+"About_SOURCE" = "Source code on GitHub";

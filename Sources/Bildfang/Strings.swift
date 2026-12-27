@@ -7,6 +7,7 @@ enum R {
         static let Menu_WINDOWS = NSLocalizedString("Menu_WINDOWS", comment: "")
         static let Menu_STOP = NSLocalizedString("Menu_STOP", comment: "")
         static let Menu_QUIT = NSLocalizedString("Menu_QUIT", comment: "")
+        static let Menu_ABOUT = NSLocalizedString("Menu_ABOUT", comment: "")
         static let Menu_LOGIN = NSLocalizedString("Menu_LOGIN", comment: "")
         static let Menu_FILES = NSLocalizedString("Menu_FILES", comment: "")
         static let Menu_BUSY = NSLocalizedString("Menu_BUSY", comment: "")
@@ -51,6 +52,9 @@ enum R {
             String(format: NSLocalizedString("Limit_SMALL", comment: ""), size)
         }
         static let Limit_MISSED = NSLocalizedString("Limit_MISSED", comment: "")
+        static let About_CREDITS = NSLocalizedString("About_CREDITS", comment: "")
+        static let About_MORE = NSLocalizedString("About_MORE", comment: "")
+        static let About_SOURCE = NSLocalizedString("About_SOURCE", comment: "")
         static let Control_PORT = NSLocalizedString("Control_PORT", comment: "")
     }
 }

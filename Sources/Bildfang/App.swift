@@ -81,6 +81,8 @@ final class App: NSObject, NSApplicationDelegate {
         add(R.L.Menu_FILES, "folder", "", #selector(files))
         add(R.L.Menu_LOGIN, "person.crop.circle", "", #selector(toggleLoginItem))
         menu.items.last?.state = LoginItem.enabled ? .on : .off
+        menu.addItem(.separator())
+        add(R.L.Menu_ABOUT, "info.circle", "", #selector(about))
         if session == nil { add(R.L.Menu_QUIT, "power", "", #selector(quit)) }
         if let button = item.button {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 4), in: button)
@@ -93,6 +95,7 @@ final class App: NSObject, NSApplicationDelegate {
             NSWorkspace.shared.open(Session.folder)
         } catch { alert(error) }
     }
+    @objc func about() { About.show() }
     @objc func toggleLoginItem() {
         do { try LoginItem.toggle() } catch { alert(error) }
     }

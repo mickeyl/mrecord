@@ -42,3 +42,7 @@
 "Limit_INVALID" = "Bitte die maximale Größe als Zahl in Megabyte angeben oder leer lassen.";
 "Limit_SMALL" = "Dieser Film braucht mindestens %@. Bitte eine größere Datei erlauben oder stärker kürzen.";
 "Limit_MISSED" = "Der Film ließ sich nicht klein genug machen. Bitte eine größere Datei erlauben oder stärker kürzen.";
+"Menu_ABOUT" = "Über Bildfang";
+"About_CREDITS" = "Kostenlos und Open Source von Vanille Media";
+"About_MORE" = "Weitere Apps und Werkzeuge";
+"About_SOURCE" = "Quellcode auf GitHub";
