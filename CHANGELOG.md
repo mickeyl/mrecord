@@ -2,6 +2,10 @@
 
 All notable user-facing changes to Bildfang are documented in this file.
 
+## [1.1.1] - 2026-12-27
+
+- Show version, credits and links under **About Bildfang** in the menu.
+
 ## [1.1.0] - 2026-12-24
 
 - Trim in a new editor with pictures, waveform, handles and keyboard control.
